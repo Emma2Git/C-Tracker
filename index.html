@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cry-Tracker">
+<link rel="apple-touch-icon" href="icon-v2.png">
+<link rel="icon" type="image/png" href="icon-v2.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E1424">
+<title>Cry-Tracker</title>
+<style>
+:root{
+  --bg:#EEF2F8; --card:#FFFFFF; --ink:#1B2540; --mute:#6B7794; --line:#DCE3EF; --accent:#2F5FB3;
+  --g0:#E3E8F1; --g1:#BFD9F5; --g2:#5F93D9; --g3:#1D3F85;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0E1424; --card:#18203A; --ink:#E8EDF8; --mute:#8D99B8; --line:#26304F; --accent:#7FA8F0;
+    --g0:#242E4C; --g1:#A9CBF2; --g2:#4F86D6; --g3:#1E4A9E; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:8px 0 14px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav button{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px}
+.nav strong{font-size:20px}
+.big{display:flex;gap:10px}
+.big div{flex:1;background:var(--bg);border-radius:16px;padding:12px}
+.big b{display:block;font-size:34px;line-height:1.1}
+.big span{font-size:13px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{font-size:12px;color:var(--mute);text-align:center;padding-bottom:2px}
+.cell{aspect-ratio:1;border-radius:12px;border:0;padding:0;font-size:15px;font-weight:600;background:var(--g0);color:var(--mute)}
+.cell.empty{background:none;pointer-events:none}
+.cell[data-l="1"]{background:var(--g1);color:#1B2540}
+.cell[data-l="2"]{background:var(--g2);color:#fff}
+.cell[data-l="3"]{background:var(--g3);color:#fff}
+.cell.today{outline:2px solid var(--ink);outline-offset:1px}
+.cell:disabled{opacity:.4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:5px;display:inline-block}
+.split{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--g0)}
+.split i{display:block}
+.year{display:grid;grid-template-columns:34px 1fr 26px;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:7px 0}
+.year .split{height:16px}
+.year b{color:var(--ink);text-align:right}
+.ghost{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px;margin-top:8px}
+.hint{color:var(--mute);font-size:14px;margin:0}
+.back{position:fixed;inset:0;background:rgba(10,15,30,.5);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{width:100%;max-width:520px;background:var(--card);border-radius:24px 24px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-size:20px;margin-bottom:14px}
+.yn{display:flex;gap:10px}
+.yn button{flex:1;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;font-weight:700}
+.yn button[aria-pressed=true]{border-color:var(--accent)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;text-align:left}
+.opt i{width:34px;height:34px;border-radius:10px;flex:none}
+.opt small{display:block;color:var(--mute);font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--accent)}
+.close{width:100%;margin-top:12px;padding:12px;border:0;background:none;color:var(--mute);font-size:16px}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cry-Tracker</h1>
+  <div class="nav">
+    <button id="prev" aria-label="Voriger Monat">‹</button>
+    <strong id="monthLabel"></strong>
+    <button id="next" aria-label="Nächster Monat">›</button>
+  </div>
+
+  <div class="card">
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i style="background:var(--g0)"></i>nicht geweint</span>
+      <span><i style="background:var(--g1)"></i>wenig</span>
+      <span><i style="background:var(--g2)"></i>mittel</span>
+      <span><i style="background:var(--g3)"></i>viel</span>
+    </div>
+    <p class="hint" style="margin-top:10px">Tippe auf einen Tag, um ihn einzutragen.</p>
+  </div>
+
+  <div class="card">
+    <h2>Dieser Monat</h2>
+    <div class="big">
+      <div><b id="sDays">0</b><span>Tage geweint</span></div>
+      <div><b id="sOff">0</b><span>Tage nicht geweint</span></div>
+    </div>
+    <div class="big" style="margin-top:10px">
+      <div><b id="s1">0</b><span>wenig</span></div>
+      <div><b id="s2">0</b><span>mittel</span></div>
+      <div><b id="s3">0</b><span>viel</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="yearTitle">Jahr</h2>
+    <div id="year"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sicherung</h2>
+    <p class="hint">Deine Daten liegen nur auf diesem Gerät. Mit der Sicherung kannst du sie speichern oder auf ein anderes Gerät holen.</p>
+    <button class="ghost" id="export">Sicherung herunterladen</button>
+    <button class="ghost" id="importBtn">Sicherung laden</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+</main>
+
+<div class="back" id="back" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle"></h2>
+    <div class="yn">
+      <button id="no" aria-pressed="false">Nein</button>
+      <button id="yes" aria-pressed="false">Ja</button>
+    </div>
+    <div class="opts" id="opts" hidden>
+      <button class="opt" data-l="1"><i style="background:var(--g1)"></i><span>Wenig<small>ca. 0,5 Mal</small></span></button>
+      <button class="opt" data-l="2"><i style="background:var(--g2)"></i><span>Mittel<small>1–2 Mal</small></span></button>
+      <button class="opt" data-l="3"><i style="background:var(--g3)"></i><span>Viel<small>3 Mal oder öfter</small></span></button>
+    </div>
+    <button class="close" id="close">Schließen</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var KEY='crytracker.v1';
+  var MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  var SHORT=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  var LCOL=['var(--g0)','var(--g1)','var(--g2)','var(--g3)'];
+  var data={};
+  try{ var raw=JSON.parse(localStorage.getItem(KEY)||'{}'); if(raw&&typeof raw==='object'&&!Array.isArray(raw)) data=raw; }catch(e){ data={}; }
+  function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){ toast('Speichern nicht möglich – bitte Sicherung herunterladen'); } }
+  var $=function(id){return document.getElementById(id)};
+  function pad(n){return n<10?'0'+n:''+n}
+  function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+  var now=new Date(), TODAY=key(now.getFullYear(),now.getMonth(),now.getDate());
+  var view=new Date(now.getFullYear(),now.getMonth(),1), cur=null;
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(function(){el.classList.remove('on')},2000)}
+
+  function monthCounts(y,m){
+    var c=[0,0,0,0],days=new Date(y,m+1,0).getDate();
+    for(var d=1;d<=days;d++){var l=data[key(y,m,d)]||0;c[l]++}
+    return c;
+  }
+  function render(){
+    var y=view.getFullYear(),m=view.getMonth(),days=new Date(y,m+1,0).getDate();
+    $('monthLabel').textContent=MONTHS[m]+' '+y;
+    var h='';
+    ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(function(w){h+='<div class="wd">'+w+'</div>'});
+    var first=(new Date(y,m,1).getDay()+6)%7;
+    for(var i=0;i<first;i++)h+='<div class="cell empty"></div>';
+    for(var d=1;d<=days;d++){
+      var k=key(y,m,d),l=data[k]||0;
+      h+='<button class="cell'+(k===TODAY?' today':'')+'" data-k="'+k+'" data-l="'+l+'"'+(k>TODAY?' disabled':'')+
+         ' aria-label="'+d+'. '+MONTHS[m]+': '+['nicht geweint','wenig geweint','mittel geweint','viel geweint'][l]+'">'+d+'</button>';
+    }
+    $('cal').innerHTML=h;
+
+    var c=monthCounts(y,m),logged=c[1]+c[2]+c[3];
+    $('sDays').textContent=logged;
+    var past=days; if(y===now.getFullYear()&&m===now.getMonth())past=now.getDate(); else if(new Date(y,m,1)>now)past=0;
+    $('sOff').textContent=Math.max(0,past-logged);
+    $('s1').textContent=c[1];$('s2').textContent=c[2];$('s3').textContent=c[3];
+
+    $('yearTitle').textContent='Übersicht '+y;
+    var yh='';
+    for(var mo=0;mo<12;mo++){
+      var mc=monthCounts(y,mo),dm=new Date(y,mo+1,0).getDate(),tot=mc[1]+mc[2]+mc[3];
+      yh+='<div class="year"><span>'+SHORT[mo]+'</span><div class="split">'+
+        [1,2,3].map(function(l){return '<i style="width:'+(mc[l]/dm*100)+'%;background:'+LCOL[l]+'"></i>'}).join('')+
+        '</div><b>'+tot+'</b></div>';
+    }
+    $('year').innerHTML=yh;
+  }
+  $('prev').onclick=function(){view.setMonth(view.getMonth()-1);render()};
+  $('next').onclick=function(){view.setMonth(view.getMonth()+1);render()};
+
+  /* Tag eintragen */
+  function openSheet(k){
+    cur=k;
+    var p=k.split('-');
+    $('sheetTitle').textContent='Hast du am '+parseInt(p[2],10)+'. '+MONTHS[parseInt(p[1],10)-1]+' geweint?';
+    paintSheet();$('back').hidden=false;
+  }
+  function paintSheet(){
+    var l=data[cur]||0;
+    $('no').setAttribute('aria-pressed',l===0);
+    $('yes').setAttribute('aria-pressed',l>0);
+    $('opts').hidden=!(l>0||yesPicked);
+    [].forEach.call(document.querySelectorAll('.opt'),function(o){o.setAttribute('aria-pressed',Number(o.getAttribute('data-l'))===l)});
+  }
+  var yesPicked=false;
+  function closeSheet(){$('back').hidden=true;yesPicked=false;render()}
+  $('cal').onclick=function(ev){var b=ev.target.closest('.cell[data-k]');if(b&&!b.disabled){yesPicked=false;openSheet(b.getAttribute('data-k'))}};
+  $('no').onclick=function(){delete data[cur];persist();closeSheet()};
+  $('yes').onclick=function(){yesPicked=true;paintSheet()};
+  [].forEach.call(document.querySelectorAll('.opt'),function(o){
+    o.onclick=function(){data[cur]=Number(o.getAttribute('data-l'));persist();closeSheet()};
+  });
+  $('close').onclick=closeSheet;
+  $('back').onclick=function(ev){if(ev.target===$('back'))closeSheet()};
+
+  /* Sicherung */
+  $('export').onclick=function(){
+    var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cry-tracker-sicherung-'+TODAY+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+  };
+  $('importBtn').onclick=function(){$('importFile').click()};
+  $('importFile').onchange=function(){
+    var f=this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;
+        Object.keys(d).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&[1,2,3].indexOf(d[k])>-1)data[k]=d[k]});
+        persist();render();toast('Sicherung geladen');
+      }catch(e){toast('Datei konnte nicht gelesen werden')}
+    };
+    r.readAsText(f);this.value='';
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
